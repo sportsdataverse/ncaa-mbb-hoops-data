@@ -1,7 +1,7 @@
 # Torvik team-rating oracle (league-RAPM external gate)
 
 `ncaa_mbb_torvik.parquet` — Bart Torvik men's T-Rank adjusted efficiencies,
-2010–2026 (5,823 team-seasons), crosswalked to stats.ncaa.org team names.
+2010–2027 (6,178 team-seasons), crosswalked to stats.ncaa.org team names.
 
 - Source: `https://barttorvik.com/<year>_team_results.csv` (the static CSV;
   `trank.php?csv=1` returns HTTP-200 HTML and must not be used).
@@ -9,6 +9,11 @@
   claim-consuming name matcher, ≈97% of D-I matched; unmatched tail is
   paren-disambiguated one-offs like `Saint Mary's (CA)`, deliberately not
   fuzzy-matched). Regenerate there and re-copy.
+- 2027 (355 teams) added 2026-12-02 from Torvik's in-season CSV, about eight
+  games in, by the same script (`--start 2010 --end 2027`). The rebuild
+  re-derived every earlier season, and those rows are unchanged. A live
+  season's rows go stale as it runs: refresh them before each live-season
+  build.
 - Columns: `season` (**Utf8**), `team` (stats.ncaa.org name — the join key),
   `torvik_team`, `adjoe`, `adjde`, `barthag`, `adjem` (= adjoe − adjde).
   No null or imputed-zero efficiency rows (verified 2026-08-24).
