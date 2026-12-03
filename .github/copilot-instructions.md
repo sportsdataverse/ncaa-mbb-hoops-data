@@ -12,7 +12,9 @@ Pipeline: `stats.ncaa.org -> ncaa-mbb-hoops-raw -> ncaa-mbb-hoops-data [HERE] ->
 **This repo reshapes; it does not scrape.** It is fully offline — it reads a
 sibling `ncaa-mbb-hoops-raw` checkout (or `NCAA_MBB_RAW_ROOT`) and never hits
 `stats.ncaa.org`. Wanting to fetch a page here means the work belongs in
-`-raw`. Never mix the two stages.
+`-raw`. Never mix the two stages. The one exception is the weekly Torvik ratings
+CSV that `ops/refresh_torvik_oracle.py` fetches for the league-RAPM oracle
+(each capture committed under `ops/oracle/`).
 
 ## Repository Workflow
 
