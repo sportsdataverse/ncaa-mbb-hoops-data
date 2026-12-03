@@ -14,7 +14,10 @@ Pipeline: `stats.ncaa.org -> ncaa-mbb-hoops-raw -> ncaa-mbb-hoops-data [HERE]
 **fully offline** — it reads a sibling `ncaa-mbb-hoops-raw` checkout (or
 `NCAA_MBB_RAW_ROOT`) and never scrapes `stats.ncaa.org`. If you find yourself
 wanting to fetch a page here, the work belongs in `-raw` instead. Conversely, a
-bug in a *tidy dataset's shape* belongs here, not in `-raw`.
+bug in a *tidy dataset's shape* belongs here, not in `-raw`. One exception:
+`ops/refresh_torvik_oracle.py` (run weekly by `scripts/cron_weekly_rapm_league.sh`)
+fetches one static Torvik ratings CSV for the league-RAPM oracle. Torvik is not a
+`-raw` source, and every capture is committed under `ops/oracle/`.
 
 `README.md` carries the dataset table, the format policy, and the run order.
 
