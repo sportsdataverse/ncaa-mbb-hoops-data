@@ -21,3 +21,8 @@
 Consumed by `ops/build_rapm_league.py` gate 3: per-season
 Spearman(team_net, adjem) ≥ 0.93 on ≥ 250 joined teams (floors frozen from
 the observed 2026-08-24 sweep — min 0.9434, median 0.9653; never lowered).
+
+The live season is refreshed weekly in season by `scripts/cron_weekly_rapm_league.sh`,
+which runs `ops/refresh_torvik_oracle.py --league mbb --season <live>` (one static
+CSV, the same crosswalk as the sdv-py builder) and commits the oracle when it moves,
+so the oracle behind every live-season gate is in git.
