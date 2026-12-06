@@ -119,3 +119,30 @@ def test_lineups_flatten_real_shape():
     assert not any(isinstance(t, (type(None),)) for t in df.dtypes)  # sanity
     assert all(t.base_type() not in (pl.Struct, pl.List) for t in df.dtypes)
     assert df.get_column("contest_id").to_list() == ["6388769"]
+
+
+def test_pbp_gets_sdvpy_ncaa_columns_from_old_parsed_rows():
+    # the fixture's parsed JSON predates sdv-py's qualifier columns: they are read from the text, and the
+    # descriptors and context follow, matching the raw tokens one for one
+    final = _load_fixture()
+    raw = pl.DataFrame(final["pbp"], infer_schema_length=None)
+    assert "points_in_paint" not in raw.columns
+    df = extract_family(final, "pbp", season=2026, contest_id="1613299")
+    d = pl.col("event_description")
+    for token, col in (("pointsinthepaint", "points_in_paint"), ("fastbreak", "fast_break"), (", assist", "is_assisted")):
+        assert df[col].cast(pl.Int64).sum() == df.select(d.str.contains(token).sum()).item() > 0, col
+    fouls = df.filter(pl.col("is_foul") == True)
+    assert fouls.height and fouls["foul_class"].null_count() == 0
+    assert {"possession_start_type", "is_and_one", "ft_trip_kind"} <= set(df.columns)
+    assert df.columns[: raw.width] == raw.columns  # the parsed columns keep their place, sdv-py's follow
+
+
+def test_pbp_parsed_without_game_id_gets_a_stand_in_that_never_leaks():
+    # parsed JSON written before sdv-py #1534 carries contest_id only
+    final = _load_fixture()
+    bare = {**final, "pbp": [{k: v for k, v in r.items() if k != "game_id"} for r in final["pbp"]]}
+    with_id = extract_family(final, "pbp", season=2026, contest_id="1613299")
+    without = extract_family(bare, "pbp", season=2026, contest_id="1613299")
+    assert "game_id" not in without.columns
+    assert without.equals(with_id.drop("game_id"))
+
