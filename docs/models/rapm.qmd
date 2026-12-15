@@ -56,17 +56,23 @@ writeup for the league-wide model, computed at render time from the local
 sweep outputs (`ops/out_league/`), the committed evaluation card, and the
 committed Torvik oracle fixture.
 
-**Release status.** The `ncaa_mbb_rapm` assets were last published on
+**Release status.** The 2011–2026 `ncaa_mbb_rapm` assets were last published on
 2026-08-24, before the producer gained the posterior standard errors (PR #19)
 and the multi-season pooled estimator (PR #22). They have 11 columns
 (`season` … `estimand`) and **no** `orapm_se`, `drapm_se` or `rapm_net_se`.
-The SEs, intervals and pooled-estimator results below describe the current
-producer output in `ops/out_league/`; the release gains them at the next
-republish.
+The 2027 asset (first published 2026-12-14) is the only one with the three
+SE columns (14 columns). The SEs, intervals and pooled-estimator results below
+describe the current producer output in `ops/out_league/`; the 2011–2026
+assets gain them at their next republish.
 
 **Model.** Ridge regression (λ = 1000) over the possession-level on/off
-design matrix: each row is a possession, each player an on/off column (+1
-offense, −1 defense), plus intercept and home-court terms. Offensive and
+design matrix: each player has an offense column (+1 while he is on offense)
+and a defense column (−1 while he is on defense), plus one home-court column
+(+1 home offense, −1 away), so the penalised Gram matrix is (2P+1)-square.
+Rows are stints (one offense five, defense five and home/away side) weighted
+by their possessions, which gives the same normal equations as one row per
+possession. The league-mean intercept is removed by centering, so it is not a
+column and is not penalised; the player and home-court columns share λ. Offensive and
 defensive components are estimated jointly; `rapm = orapm + drapm` on the
 points-per-100 scale. The regularization strength was fixed by the 2026-08
 validation program — and the fitted value is *asserted* at run time, because
@@ -74,7 +80,7 @@ the λ no-op incident (a ridge that silently fit unregularized) is exactly
 the class of bug that survives rank-based checks.
 
 **Uncertainty.** The producer writes `orapm_se`, `drapm_se` and
-`rapm_net_se` (not yet in the release; see *Release status*) — the ridge **posterior** standard errors,
+`rapm_net_se` (in the 2027 release asset only so far; see *Release status*) — the ridge **posterior** standard errors,
 `sqrt(σ̂² · diag((XᵀWX + λI)⁻¹))`, with σ̂² the possession-weighted residual
 variance on n − df_eff degrees of freedom (df_eff = trace of the ridge hat
 matrix) and the net SE including the O/D posterior covariance. Under the
@@ -389,7 +395,7 @@ is a tier, not a ranking.
   the SPM-prior result below).
 - **Resolved (2026-09-01, PR #19):** exact standard errors — the ridge
   posterior SEs are written as `orapm_se` / `drapm_se` / `rapm_net_se`
-  (producer output; not yet in the release assets),
+  (in the 2027 release asset; not yet in 2011–2026),
   validated by a split-half calibration gate (sampling-SE coverage at the
   0.954 nominal in every season) and shown as ±2·SE intervals above. Finding
   worth keeping: at λ = 1000 the posterior SE is ≈2.3× the estimate's

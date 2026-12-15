@@ -544,8 +544,8 @@ inconsistent with the parquet (`check_run_manifest` + the league-gate
 record), and enforces a median gated-Spearman >= 0.95 across the publish set.
 
 Since 2026-09-01 the producer also writes `orapm_se` / `drapm_se` / `rapm_net_se`
-(not yet in the release: the `ncaa_mbb_rapm` assets were last published
-2026-08-24 and have no `*_se` columns), the ridge-POSTERIOR standard errors
+(in the 2027 `ncaa_mbb_rapm` asset, published 2026-12-14; the 2011-2026
+assets were last published 2026-08-24 and have no `*_se` columns), the ridge-POSTERIOR standard errors
 (additive columns; the coefficients are
 unchanged). Gate 5 checks them on every season: `sigma2` era band, SE falls
 with playing time (Spearman(possessions, `rapm_net_se`) <= -0.80 AND the
