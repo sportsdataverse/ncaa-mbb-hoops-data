@@ -22,14 +22,13 @@ SE columns (14 columns). The SEs, intervals and pooled-estimator results below
 describe the current producer output in `ops/out_league/`; the 2011–2026
 assets gain them at their next republish.
 
-**Model.** Ridge regression (λ = 1000) over the possession-level on/off
-design matrix: each player has an offense column (+1 while he is on offense)
+**Model.** Ridge regression (λ = 1000) over the possession-weighted stint design matrix: each player has an offense column (+1 while he is on offense)
 and a defense column (−1 while he is on defense), plus one home-court column
-(+1 home offense, −1 away), so the penalised Gram matrix is (2P+1)-square.
+(+1 home offense, −1 away), so the penalized Gram matrix is (2P+1)-square.
 Rows are stints (one offense five, defense five and home/away side) weighted
 by their possessions, which gives the same normal equations as one row per
 possession. The league-mean intercept is removed by centering, so it is not a
-column and is not penalised; the player and home-court columns share λ. Offensive
+column and is not penalized; the player and home-court columns share λ. Offensive
 and defensive components are estimated jointly; `rapm = orapm + drapm`
 on the points-per-100 scale. The regularization strength was fixed by
 the 2026-08 validation program — and the fitted value is *asserted* at
@@ -686,7 +685,7 @@ entirely, so the table is a tier, not a ranking.
   `python/ncaa_mbb_model_02_rapm_within_team.py` (manual by design —
   needs the raw HTML bundle checkout).
 - **Standard errors:** posterior `sqrt(σ̂²·diag((XᵀWX+λI)⁻¹))` from one
-  dense Cholesky inverse of the (2P+1)-square penalised Gram matrix
+  dense Cholesky inverse of the (2P+1)-square penalized Gram matrix
   (≈10k, seconds); the sampling SE `sqrt(diag(σ̂²(M − λM²)))` —
   `σ̂²(M − λM²)` is the sampling COVARIANCE matrix — comes from the same
   inverse and drives the split-half calibration gate (gate 5). Engine:
