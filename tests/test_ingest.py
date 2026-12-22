@@ -1,5 +1,6 @@
 """Tests for ingest.py -- LOCAL mode only, hermetic (no network)."""
 
+import gzip
 import json
 
 import polars as pl
@@ -38,6 +39,40 @@ def test_read_parsed_malformed_json_returns_none(tmp_path):
     (json_dir / "99999.json").write_text("{not valid json", encoding="utf-8")
 
     assert read_parsed("99999", raw_root=tmp_path) is None
+
+
+def test_read_parsed_reads_a_compressed_game_and_prefers_it(tmp_path):
+    """The raw repo replaces the plain file with ``.json.gz``; where both exist the plain one is older."""
+    json_dir = tmp_path / "mbb" / "json"
+    json_dir.mkdir(parents=True)
+    (json_dir / "12345.json.gz").write_bytes(gzip.compress(json.dumps(PARSED).encode("utf-8")))
+
+    assert read_parsed("12345", raw_root=tmp_path) == PARSED
+    (json_dir / "12345.json").write_text(json.dumps({**PARSED, "pbp": []}), encoding="utf-8")
+    assert read_parsed("12345", raw_root=tmp_path) == PARSED
+
+
+def test_read_parsed_cut_short_gzip_returns_none(tmp_path):
+    json_dir = tmp_path / "mbb" / "json"
+    json_dir.mkdir(parents=True)
+    (json_dir / "12345.json.gz").write_bytes(gzip.compress(json.dumps(PARSED).encode("utf-8"))[:-12])
+
+    assert read_parsed("12345", raw_root=tmp_path) is None
+
+
+def test_read_parsed_http_reads_a_compressed_game_once_then_the_cache(monkeypatch, tmp_path):
+    monkeypatch.setenv("NCAA_MBB_CACHE", str(tmp_path / "cache"))
+    calls = []
+
+    class _Gz:
+        content = gzip.compress(json.dumps(PARSED).encode("utf-8"))
+        status_code = 200
+
+    monkeypatch.setattr("requests.get", lambda url, timeout: calls.append(url) or _Gz())
+
+    for _ in range(2):
+        assert read_parsed("12345", raw_root="https://example.com/custom/mbb") == PARSED
+    assert calls == ["https://example.com/custom/mbb/json/12345.json.gz"]
 
 
 def _master_df() -> pl.DataFrame:
