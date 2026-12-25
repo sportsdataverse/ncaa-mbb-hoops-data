@@ -1,6 +1,6 @@
-"""End-to-end offline build test -- all 9 datasets, one season, hermetic fixtures.
+"""End-to-end offline build test -- every dataset, one season, hermetic fixtures.
 
-Builds every ``config.REGISTRY`` dataset from the 8 fixture games into a
+Builds every ``config.REGISTRY`` dataset the 8 fixture games can fill into a
 single ``tmp_path`` base and asserts, per dataset: the parquet was written,
 is non-empty, and the returned frame's schema round-trips through disk
 unchanged. Also locks the dtype-discipline contract (``contest_id``/``id``
@@ -18,7 +18,7 @@ from ncaa_mbb_data_build.config import REGISTRY
 
 RAW_ROOT = Path(__file__).parent / "fixtures" / "raw_root"
 
-# The 6 DIRECT datasets + schedule all carry contest_id (Utf8, dtype discipline).
+# These DIRECT datasets + schedule all carry contest_id (Utf8, dtype discipline).
 _HAS_CONTEST_ID = {
     "pbp",
     "lineups",
@@ -28,13 +28,19 @@ _HAS_CONTEST_ID = {
     "shots",
     "schedule",
 }
-# The 6 DIRECT datasets carry a per-row season column pinned to the build season.
+# These DIRECT datasets carry a per-row season column pinned to the build season.
 _DIRECT = {"pbp", "lineups", "possessions", "player_box", "team_box", "shots"}
+# The fixture games were parsed before these tabs were stored: test_game_page_tabs.py builds them.
+_TABS = {"linescore", "team_stats", "officials"}
 
 
 def test_build_all_datasets(tmp_path: Path):
     for ds in REGISTRY:
         df = build_season(ds, 2026, base=tmp_path, raw_root=str(RAW_ROOT))
+        if ds in _TABS:
+            assert df.height == 0, f"{ds}: rows from a game without the tab"
+            assert not (tmp_path / "mbb" / ds).exists(), f"{ds}: wrote a file for no rows"
+            continue
 
         pq = tmp_path / "mbb" / ds / "parquet" / f"{REGISTRY[ds].stem}_2026.parquet"
         assert pq.exists(), f"{ds}: parquet not written"

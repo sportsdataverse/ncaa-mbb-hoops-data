@@ -1,6 +1,6 @@
 """Dataset registry -- one row per released NCAA MBB dataset.
 
-``REGISTRY`` maps dataset key -> ``DatasetSpec``. Six datasets are DIRECT
+``REGISTRY`` maps dataset key -> ``DatasetSpec``. Nine datasets are DIRECT
 extracts of a top-level key in the parsed-JSON payload (``family`` set); the
 other five are DERIVED (``family`` is None) -- built from the parsed payloads,
 the raw roster files, or the crosswalk rather than extracted from one family.
@@ -33,7 +33,7 @@ class DatasetSpec:
         stem: output file stem (``{stem}_{season}.parquet`` / ``.csv``).
         tag: the ``sportsdataverse-data`` release tag (load-bearing).
         family: parsed-JSON top-level key this dataset is extracted from,
-            for the 6 DIRECT datasets. None for the 3 DERIVED datasets,
+            for the 9 DIRECT datasets. None for the 5 DERIVED datasets,
             which are built from other datasets rather than extracted
             directly from a parsed-JSON family.
         level: grain -- ``"game"`` (one or more rows per contest, carries a
@@ -63,7 +63,7 @@ class DatasetSpec:
 #
 # That is a READING order, not a dependency chain. No dataset is built from
 # another dataset's output -- every one is a pure function of (raw tree,
-# season): the DIRECT six extract a top-level family from each game's parsed
+# season): the DIRECT nine extract a top-level family from each game's parsed
 # JSON, and the DERIVED five are built from those same parsed payloads
 # (``schedule``/``rosters``/``matchup_stints``), from the raw roster files
 # (``team_rosters``), or from the crosswalk alone (``team_ids``, which reads no
@@ -98,6 +98,10 @@ REGISTRY: dict[str, DatasetSpec] = {
         "possessions", _T + "possessions", _T + "possessions", "possessions"
     ),
     "shots": DatasetSpec("shots", _T + "shots", _T + "shots", "shots"),
+    # -- the game page's own tabs (DIRECT; empty for a game parsed before its tabs were stored) --
+    "linescore": DatasetSpec("linescore", _T + "linescore", _T + "linescore", "linescore"),
+    "team_stats": DatasetSpec("team_stats", _T + "team_stats", _T + "team_stats", "team_stats"),
+    "officials": DatasetSpec("officials", _T + "officials", _T + "officials", "officials"),
 }
 
 
@@ -114,7 +118,9 @@ REGISTRY: dict[str, DatasetSpec] = {
 # cannot ship an unnamed tag.
 PKG_FUNCTION: dict[str, str] = {
     "ncaa_mbb_lineups": "sportsdataverse.mbb.load_ncaa_mbb_lineups()",
+    "ncaa_mbb_linescore": "sportsdataverse.mbb.load_ncaa_mbb_linescore()",
     "ncaa_mbb_matchup_stints": "sportsdataverse.mbb.load_ncaa_mbb_matchup_stints()",
+    "ncaa_mbb_officials": "sportsdataverse.mbb.load_ncaa_mbb_officials()",
     "ncaa_mbb_pbp": "sportsdataverse.mbb.load_ncaa_mbb_pbp()",
     "ncaa_mbb_player_box": "sportsdataverse.mbb.load_ncaa_mbb_player_box()",
     "ncaa_mbb_possessions": "sportsdataverse.mbb.load_ncaa_mbb_possessions()",
@@ -124,4 +130,5 @@ PKG_FUNCTION: dict[str, str] = {
     "ncaa_mbb_team_box": "sportsdataverse.mbb.load_ncaa_mbb_team_box()",
     "ncaa_mbb_team_ids": "sportsdataverse.mbb.load_ncaa_mbb_team_ids()",
     "ncaa_mbb_team_rosters": "sportsdataverse.mbb.load_ncaa_mbb_team_rosters()",
+    "ncaa_mbb_team_stats": "sportsdataverse.mbb.load_ncaa_mbb_team_stats()",
 }

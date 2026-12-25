@@ -145,6 +145,9 @@ ncaa-mbb-hoops-data/
 │   ├── ncaa_mbb_09_matchup_stints_creation.py
 │   ├── ncaa_mbb_10_possessions_creation.py
 │   ├── ncaa_mbb_11_shots_creation.py
+│   ├── ncaa_mbb_12_linescore_creation.py
+│   ├── ncaa_mbb_13_team_stats_creation.py
+│   ├── ncaa_mbb_14_officials_creation.py
 │   ├── ncaa_mbb_99_schedule_master_creation.py
 │   ├── ncaa_mbb_model_01_rapm_league.py
 │   └── ncaa_mbb_model_02_rapm_within_team.py
@@ -176,7 +179,7 @@ ncaa-mbb-hoops-data/
 
 ## Datasets
 
-Eleven datasets, keyed in `config.REGISTRY`. Six are DIRECT extracts of a
+Fourteen datasets, keyed in `config.REGISTRY`. Nine are DIRECT extracts of a
 top-level key in each game's parsed JSON; the other five are DERIVED — built
 from those same parsed payloads, from the raw roster files, or from the
 crosswalk, rather than from one named family.
@@ -205,6 +208,9 @@ Each name links to a page with every column and what it means.
 | 09 | [`matchup_stints`](docs/datasets/matchup_stints.md) | derived | One stretch of a game with the same ten players on the floor. | The `pbp` family of each parsed game. | ![updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fsportsdataverse%2Fsportsdataverse-data%2Freleases%2Fdownload%2Fncaa_mbb_matchup_stints%2Ftimestamp.json&query=%24.last_updated&label=updated&style=flat-square) |
 | 10 | [`possessions`](docs/datasets/possessions.md) | direct | One possession of a game. | The `possessions` family of each parsed game. | ![updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fsportsdataverse%2Fsportsdataverse-data%2Freleases%2Fdownload%2Fncaa_mbb_possessions%2Ftimestamp.json&query=%24.last_updated&label=updated&style=flat-square) |
 | 11 | [`shots`](docs/datasets/shots.md) | direct | One field-goal attempt on the shot chart, with where it was taken. | The `shots` family of each parsed game. | ![updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fsportsdataverse%2Fsportsdataverse-data%2Freleases%2Fdownload%2Fncaa_mbb_shots%2Ftimestamp.json&query=%24.last_updated&label=updated&style=flat-square) |
+| 12 | [`linescore`](docs/datasets/linescore.md) | direct | One team in one period of a game, with the points it scored. | The `linescore` family of each parsed game. | ![updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fsportsdataverse%2Fsportsdataverse-data%2Freleases%2Fdownload%2Fncaa_mbb_linescore%2Ftimestamp.json&query=%24.last_updated&label=updated&style=flat-square) |
+| 13 | [`team_stats`](docs/datasets/team_stats.md) | direct | One team stat of a game, for the whole game or one period, with both teams' values. | The `team_stats` family of each parsed game. | ![updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fsportsdataverse%2Fsportsdataverse-data%2Freleases%2Fdownload%2Fncaa_mbb_team_stats%2Ftimestamp.json&query=%24.last_updated&label=updated&style=flat-square) |
+| 14 | [`officials`](docs/datasets/officials.md) | direct | One official who worked a game. | The `officials` family of each parsed game. | ![updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fsportsdataverse%2Fsportsdataverse-data%2Freleases%2Fdownload%2Fncaa_mbb_officials%2Ftimestamp.json&query=%24.last_updated&label=updated&style=flat-square) |
 | 99 | *(schedule master)* | cross-dataset | Not a dataset: an index of which contest has which data. | All of the above; see below. | |
 
 <!-- END GENERATED: datasets -->
@@ -249,7 +255,7 @@ NCAA_MBB_RAW_ROOT=../ncaa-mbb-hoops-raw \
    the coverage index matches the tree.
 
 ```bash
-# Build all 11 datasets for a season
+# Build all 14 datasets for a season
 uv run python -m ncaa_mbb_data_build build --dataset all --season 2026
 
 # Build one dataset
@@ -356,14 +362,15 @@ offline too.
 uv run pytest -q
 ```
 
-`tests/test_e2e.py` builds all 11 datasets from the fixtures into a temp
+`tests/test_e2e.py` builds every dataset from the fixtures into a temp
 directory and asserts each parquet is written, non-empty, schema-stable
 across the write/read round-trip, and holds the dtype-discipline contract
 (`contest_id`/`id` as Utf8, `season` as Int64).
 
 ## Load it
 
-Every dataset has an R loader in hoopR and a Python loader in sportsdataverse-py
+Except for `linescore`, `team_stats` and `officials`, which have none yet, every dataset
+has an R loader in hoopR and a Python loader in sportsdataverse-py
 (`sportsdataverse.mbb`); each reads the dataset's `ncaa_mbb_<dataset>` release tag on
 `sportsdataverse/sportsdataverse-data`. The RAPM model tags have their own loaders
 (`load_ncaa_mbb_rapm()`, `load_ncaa_mbb_rapm_within_team()`).
@@ -622,6 +629,9 @@ Every numbered pipeline stage in `python/` (auto-listed; run subsets with the `s
 - `python/ncaa_mbb_09_matchup_stints_creation.py`
 - `python/ncaa_mbb_10_possessions_creation.py`
 - `python/ncaa_mbb_11_shots_creation.py`
+- `python/ncaa_mbb_12_linescore_creation.py`
+- `python/ncaa_mbb_13_team_stats_creation.py`
+- `python/ncaa_mbb_14_officials_creation.py`
 - `python/ncaa_mbb_99_schedule_master_creation.py`
 - `python/ncaa_mbb_model_01_rapm_league.py`
 - `python/ncaa_mbb_model_02_rapm_within_team.py`

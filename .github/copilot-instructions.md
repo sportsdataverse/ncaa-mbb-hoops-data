@@ -23,7 +23,7 @@ CSV that `ops/refresh_torvik_oracle.py` fetches for the league-RAPM oracle
   ingest, derived, reshapers, io, publish, rds). `config.REGISTRY` is the
   dataset registry — some datasets are direct extracts of a parsed-JSON key,
   others are derived from other datasets. See `README.md` for the table.
-- `python/ncaa_mbb_NN_*_creation.py` are numbered stage shims (01..11).
+- `python/ncaa_mbb_NN_*_creation.py` are numbered stage shims (01..14).
   The order is reference/identity -> per-game events+box -> lineup-grain, and
   it matches `config.REGISTRY` insertion order, which `--dataset all`
   iterates — so the numbers describe a real full-build sequence. It is a
