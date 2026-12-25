@@ -19,7 +19,8 @@ bug in a *tidy dataset's shape* belongs here, not in `-raw`. One exception:
 fetches one static Torvik ratings CSV for the league-RAPM oracle. Torvik is not a
 `-raw` source, and every capture is committed under `ops/oracle/`.
 
-`README.md` carries the dataset table, the format policy, and the run order.
+`README.md` carries the dataset table and the stage list. `docs/BUILDING.md` carries
+the input contract, the format policy, publishing, name changes and both RAPM builds.
 
 ## Layout
 
@@ -137,7 +138,7 @@ job with `tail -f`.
 - `.github/workflows/orphan_scripts.yml` — the shared `sportsdataverse/.github`
   gate: every entry in `scripts/` must be referenced by a runbook, a workflow,
   or another script. Both `run_build.sh` and `run_publish.sh` are documented in
-  `README.md` and above.
+  `README.md`, `docs/BUILDING.md` and above.
 
 ## Commit Convention
 
