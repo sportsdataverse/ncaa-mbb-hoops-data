@@ -13,7 +13,8 @@ The build reads [`ncaa-mbb-hoops-raw`](https://github.com/sportsdataverse/ncaa-m
 
 `NCAA_MBB_RAW_ROOT` says where that checkout is, and the scripts default to `../ncaa-mbb-hoops-raw`. It can also be a
 `raw.githubusercontent.com` address. Files then download one game at a time into `NCAA_MBB_CACHE`, which suits a test
-but not a whole season. `contest_id` stays text everywhere: never cast it to a number.
+but not a whole season. `team_rosters` needs the checkout on disk: from an address it builds nothing and the run
+still succeeds. `contest_id` stays text everywhere: never cast it to a number.
 
 ## Credentials
 
@@ -47,7 +48,8 @@ changes. A season with no saved games writes nothing.
 | `FORCE=1` | off | Builds seasons it would otherwise skip |
 
 - It skips a season whose Parquet file is on disk and agrees with the manifest, so an upload that failed earlier is
-  skipped too: run `check` after it.
+  skipped too. `check` finds a file that is missing from a release, but not one that is out of date there: publish
+  that season again with `FORCE=1`.
 - It can be stopped and started again.
 
 `uv run python -m ncaa_mbb_data_build check` lists the seasons that are here but not on a release. It ends with 1 when there are
@@ -112,6 +114,9 @@ get_box_lineup -> create_lineup_data -> lineup_stats_buckets
 
 The call sequence is copied from sdv-py's committed end-to-end test, so the
 bucket shape is right by construction rather than inferred.
+
+`build_rapm.py` doesn't read `NCAA_MBB_RAW_ROOT`. It expects both repositories in one folder named `hoopR-dev`, and
+`SDV_WORKSPACE_ROOT` is the folder above it (by default, worked out from where the script is).
 
 ```sh
 uv run python ops/build_rapm.py --league mbb --season 2024 --workers 8
@@ -180,7 +185,8 @@ across its own players, a different estimand from league-wide RAPM. It has no ou
 ## League-wide RAPM (`ops/build_rapm_league.py`)
 
 The LEAGUE-WIDE estimand ("Path B") -- one joint O/D ridge per season over
-all D-I possessions, published to `ncaa_{lg}_rapm` (the within-team dataset
+all D-I possessions (men's seasons with two usable seasons before them pool all
+three, weighted 0.25, 0.5 and 1; women's seasons are fitted alone), published to `ncaa_{lg}_rapm` (the within-team dataset
 above is a different estimand and a different tag; every league row carries
 `estimand="league"`). Reads this repo's published `possessions` +
 `team_rosters` + `name_changes` trees and the sdv-py modules
@@ -208,7 +214,8 @@ women's oracle and publish via the explicit `UNGATED_SEASONS` allowlist
 (internal gates still enforced). A failed season writes NOTHING; the
 publisher refuses any season whose manifest is missing, gate-failed, or
 inconsistent with the parquet (`check_run_manifest` + the league-gate
-record), and enforces a median gated-Spearman >= 0.95 across the publish set.
+record), and enforces a median gated-Spearman >= 0.95 across the publish set when it
+holds three or more externally gated seasons.
 
 Since 2026-09-01 the producer also writes `orapm_se` / `drapm_se` / `rapm_net_se`
 (in the 2027 `ncaa_mbb_rapm` asset, published 2026-12-14; the 2011-2026
