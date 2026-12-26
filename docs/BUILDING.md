@@ -11,10 +11,10 @@ The build reads [`ncaa-mbb-hoops-raw`](https://github.com/sportsdataverse/ncaa-m
 - `mbb/mbb_schedule_master.parquet`, or the older name `mbb/schedule_master.parquet`: the list of games by season.
 - `mbb/team_rosters/`: roster pages, parsed.
 
-`NCAA_MBB_RAW_ROOT` says where that checkout is, and the scripts default to `../ncaa-mbb-hoops-raw`. It can also be a
-`raw.githubusercontent.com` address. Files then download one game at a time into `NCAA_MBB_CACHE`, which suits a test
-but not a whole season. `team_rosters` needs the checkout on disk: from an address it builds nothing and the run
-still succeeds. `contest_id` stays text everywhere: never cast it to a number.
+`NCAA_MBB_RAW_ROOT` says where that checkout is, and the scripts default to `../ncaa-mbb-hoops-raw`. It can also be
+an address, which must end in `/mbb`: `https://raw.githubusercontent.com/sportsdataverse/ncaa-mbb-hoops-raw/main/mbb`.
+Files then download one game at a time into `NCAA_MBB_CACHE`, which suits a test but not a whole season.
+`team_rosters` needs the checkout on disk: from an address it builds nothing and the run still succeeds. `contest_id` stays text everywhere: never cast it to a number.
 
 ## Credentials
 
@@ -29,8 +29,9 @@ still succeeds. `contest_id` stays text everywhere: never cast it to a number.
 - **CSV** is gzipped (`.csv.gz`) and only uploaded. A plain CSV of one play-by-play season is close to GitHub's 2 GB
   limit for a release file.
 - **RDS** is only uploaded. It needs an R installation that has the `arrow` package. If the first `Rscript` found lacks
-  it, set `SDV_RSCRIPT` to one that has it. When the conversion fails, the upload goes on with a warning and without the
-  RDS file, so read the log.
+  it, set `SDV_RSCRIPT` to one that has it. When the conversion fails, the upload goes on with a warning and without a new
+  RDS file, so read the log. An older RDS file can then stay on the release, or be uploaded again from
+  `mbb/_release_build/`, beside newer Parquet and CSV files. Fix the R setup and publish that season again.
 
 ## Publishing
 
@@ -219,7 +220,8 @@ women's oracle and publish via the explicit `UNGATED_SEASONS` allowlist
 publisher refuses any season whose manifest is missing, gate-failed, or
 inconsistent with the parquet (`check_run_manifest` + the league-gate
 record), and enforces a median gated-Spearman >= 0.95 across the publish set when it
-holds three or more externally gated seasons.
+holds three or more externally gated seasons. With an even number of gated seasons it
+tests the higher of the two middle values, not their average.
 
 Since 2026-09-01 the producer also writes `orapm_se` / `drapm_se` / `rapm_net_se`
 (in the 2027 `ncaa_mbb_rapm` asset, published 2026-12-14; the 2011-2026
