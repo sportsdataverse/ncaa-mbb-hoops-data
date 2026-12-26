@@ -19,7 +19,14 @@ columns, including the posterior standard errors `orapm_se`, `drapm_se` and
 `rapm_net_se` (PR \#19), and 2013 onward use the multi-season pooled estimator
 (PR \#22). The 2011–2026 assets downloaded before that date hold
 single-season ratings and no SE columns, so a player’s value can differ. The
-tables and figures below were rendered before the rebuild.
+tables and figures below were rendered before the rebuild and the name links.
+
+**Name links (from 2026-12-26).** The play-by-play spells some players in a way
+their team’s roster does not, and a possession with a player who can’t be
+placed is left out. `link_floor_names()` (sportsdataverse-py \#2089) links
+those spellings to the roster before the names are resolved, so 2011–2018 keep
+13 to 18% more possessions and later seasons up to 11% more. The gates are
+unchanged.
 
 **Model.** Ridge regression (λ = 1000) over the possession-weighted stint design matrix: each player has an offense column (+1 while he is on offense)
 and a defense column (−1 while he is on defense), plus one home-court column
@@ -55,7 +62,7 @@ below). The intercept is treated as fixed (its SE is ≈ 0.14 points per
 **Feature engineering lives in the possession construction, not the
 regression**: substitution-window stint building, possession trimming
 (the usable-possession gate measures how much of a season survives),
-free-throw and end-of-period edge handling, and the `name_changes`
+free-throw and end-of-period edge handling, the name links above, and the `name_changes`
 identity bridge that keeps a player one column across transfers and name
 variants. The intercept and home-court estimates double as **scale-bug
 catchers** — a wrong points-per-possession normalization moves them out
