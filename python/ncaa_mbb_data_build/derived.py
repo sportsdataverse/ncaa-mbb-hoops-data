@@ -25,6 +25,8 @@ from pathlib import Path
 
 import polars as pl
 
+from ncaa_mbb_data_build.score_order import orient_scores
+
 logger = logging.getLogger(__name__)
 
 _NAME_SPLIT = re.compile(r"[^a-z0-9']+")
@@ -341,6 +343,7 @@ def schedule(finals: list[dict], season: int) -> pl.DataFrame:
                 "skipping schedule row for %s: empty pbp", final.get("contest_id")
             )
             continue
+        pbp = orient_scores(pbp)
         home_score = max((r.get("home_score") or 0) for r in pbp)
         away_score = max((r.get("away_score") or 0) for r in pbp)
         rows.append(
