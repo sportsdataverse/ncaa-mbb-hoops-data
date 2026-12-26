@@ -13,14 +13,13 @@ writeup for the league-wide model, computed at render time from the
 local sweep outputs (`ops/out_league/`), the committed evaluation card,
 and the committed Torvik oracle fixture.
 
-**Release status.** The 2011–2026 `ncaa_mbb_rapm` assets were last published on
-2026-08-24, before the producer gained the posterior standard errors (PR \#19)
-and the multi-season pooled estimator (PR \#22). They have 11 columns
-(`season` … `estimand`) and **no** `orapm_se`, `drapm_se` or `rapm_net_se`.
-The 2027 asset (first published 2026-12-14) is the only one with the three
-SE columns (14 columns). The SEs, intervals and pooled-estimator results below
-describe the current producer output in `ops/out_league/`; the 2011–2026
-assets gain them at their next republish.
+**Release status.** Every `ncaa_mbb_rapm` asset, 2011–2027, was published again
+on 2026-12-26, after the full rebuild of the parsed games. All of them have 14
+columns, including the posterior standard errors `orapm_se`, `drapm_se` and
+`rapm_net_se` (PR \#19), and 2013 onward use the multi-season pooled estimator
+(PR \#22). The 2011–2026 assets downloaded before that date hold
+single-season ratings and no SE columns, so a player’s value can differ. The
+tables and figures below were rendered before the rebuild.
 
 **Model.** Ridge regression (λ = 1000) over the possession-weighted stint design matrix: each player has an offense column (+1 while he is on offense)
 and a defense column (−1 while he is on defense), plus one home-court column
@@ -37,7 +36,7 @@ unregularized) is exactly the class of bug that survives rank-based
 checks.
 
 **Uncertainty.** The producer writes `orapm_se`, `drapm_se` and
-`rapm_net_se` (in the 2027 release asset only so far; see *Release status*) — the ridge **posterior** standard errors,
+`rapm_net_se` (in every release asset; see *Release status*) — the ridge **posterior** standard errors,
 `sqrt(σ̂² · diag((XᵀWX + λI)⁻¹))`, with σ̂² the possession-weighted
 residual variance on n − df_eff degrees of freedom (df_eff = trace of
 the ridge hat matrix) and the net SE including the O/D posterior
@@ -709,7 +708,7 @@ entirely, so the table is a tier, not a ranking.
   is answered by the SPM-prior result below).
 - **Resolved (2026-09-01, PR \#19):** exact standard errors — the ridge
   posterior SEs are written as `orapm_se` / `drapm_se` /
-  `rapm_net_se` (in the 2027 release asset; not yet in 2011–2026), validated by a split-half calibration gate (sampling-SE
+  `rapm_net_se` (in every release asset since 2026-12-26), validated by a split-half calibration gate (sampling-SE
   coverage at the 0.954 nominal in every season) and shown as ±2·SE
   intervals above. Finding worth keeping: at λ = 1000 the posterior SE
   is ≈2.3× the estimate’s repeatability even for 4,000-possession
