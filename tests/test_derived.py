@@ -97,9 +97,9 @@ def test_schedule_final_score_is_max_not_opening_row():
     df = schedule(finals, 2026).filter(pl.col("contest_id") == "1613299")
 
     assert df.height == 1
-    # Verified against the fixture's pbp rows: game final, Maryland 78 - Illinois 67.
-    assert df.get_column("home_score").item() == 78
-    assert df.get_column("away_score").item() == 67
+    # Illinois (away) beat Maryland 78-67; the raw page has the two scores swapped (score_order.py).
+    assert df.get_column("home_score").item() == 67
+    assert df.get_column("away_score").item() == 78
 
 
 def test_schedule_and_rosters_skip_empty_family_without_raising():
