@@ -91,6 +91,15 @@ and sdv-py's `scrape/ncaa/discover.py` — still emits the old name. **When the
 writer renames, the fallback drops.** Removing it before then breaks ingest
 against every existing raw checkout.
 
+## Dataset pages
+
+`docs/datasets/*.md` and the README table between the `datasets` markers are
+generated: `uv run python -m ncaa_mbb_data_build.docs`. CI runs it with `--check`.
+Column order and types are in `schemas.py`, meanings in `column_descriptions.yaml`
+(`shared` first, a dataset's own block wins). The builders read neither, so a new
+column still publishes; `tests/test_schemas.py` fails until both files have it.
+Check a meaning against the published data before writing it.
+
 ## Packaging
 
 Root `pyproject.toml` + `uv.lock`. **There is no `requirements.txt`.**
