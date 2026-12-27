@@ -192,3 +192,5 @@ mbb/_release_build/**/*.rds
 # Agent tooling state (oh-my-claudecode), never source.
 .omc/
 **/.omc/
+# RAPM build output; published from here, never committed.
+ops/out_league*/
