@@ -72,14 +72,22 @@ Torvik team-aggregate Spearman **improves** on every pooled season (e.g. 2024
 ## Candidate, NOT published: the box prior on the 3-season pool (2026-12-26)
 
 `ops/build_rapm_league.py --estimator pooled_spm` builds it for either league; the publisher
-refuses it and it writes no evaluation card. It is the pool above, shrunk toward a box-score
-prior (`ops/rapm_box_prior.py`) with the prior's own error added to every standard error. That
-error was the missing piece in the 2026-09-02 result below.
+refuses every season recorded as `pooled_spm`, and it writes no evaluation card. It is the pool
+above, shrunk toward a box-score prior (`ops/rapm_box_prior.py`) with the prior's own error
+added to every standard error. That error was the missing piece in the 2026-09-02 result below.
 
 This repo's own sweep (2011 to 2026, 2026-12-27) passes every gate in all 16 seasons. 2011 and
 2012 have no full window and fall back to `flat`. In the other 14, sampling coverage of the net
 rating is 0.941 to 0.954 against the [0.92, 0.98] band, gate 5(b) is -0.861 to -0.888 against
 its -0.80 ceiling, and σ̂² runs from 12,600.0 (2014) to 13,341.3 (2026).
+
+Two limits, measured 2026-12-27. Both halves of the split-half check use one box model, fitted
+on whole earlier seasons, so the check does not cover that model's own error. Fitting a
+separate box model on each half's games moves no coverage by more than 0.006 (2014, 2020 and
+2026) and stays in the band. The box model's penalty is picked by folds that keep the overall
+feature means; centring each fold instead picks another penalty in 3 of 14 seasons (2017, 2022
+and 2025) and moves the predicted rating by at most 0.007 points per 100 possessions on
+average. The settings stay as they were tested.
 
 Scored once, on 2013, the one season never scored before, under a rule written beforehand
 (sportsdataverse-py `tools/models/cbb_rapm_prior_se/compare.py`): held-out game margins miss by
