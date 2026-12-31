@@ -53,6 +53,8 @@ jobs:
             mbb/possessions
             mbb/team_rosters
             mbb/name_changes
+            mbb/player_box
+            docs/models
             pyproject.toml
             uv.lock
 
@@ -87,5 +89,6 @@ jobs:
           path: |
             hoopR-dev/ncaa-mbb-hoops-data/ops/out_league/**
             hoopR-dev/ncaa-mbb-hoops-data/models/ledger.jsonl
+            hoopR-dev/ncaa-mbb-hoops-data/docs/models/ncaa_mbb_rapm_card.json
           if-no-files-found: warn
           retention-days: 30

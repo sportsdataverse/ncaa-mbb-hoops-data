@@ -8,7 +8,7 @@ only RAISE them. `tests/test_model_registry.py` keeps this table in lockstep.
 
 | model | artifact(s) | release tag | training data | fitting script | gates at publish | last retrain | cadence |
 |---|---|---|---|---|---|---|---|
-| League-wide RAPM (Path B — `estimand` = every D-I player on one scale) | per-season parquet, **55 assets**; additive columns `orapm_se` / `drapm_se` / `rapm_net_se` (ridge-posterior SEs, 2026-09-01; in every asset, 2011–2027, since the 2026-12-26 republish); **estimator (2026-09-02)** = the **decayed-weight 3-season pool** (`decay = 0.5`, seasons *t−2…t*, columns keyed by the cross-season `person_id`, sliced back to season-*t* players and season-*t* exposure) for 2013+; 2011–2012 keep the flat single-season ridge (no full window) | `ncaa_mbb_rapm` | this repo's published `possessions` + `team_rosters` + `name_changes` trees, 2011–2027 (2010 excluded by gate 1, not by a season list) | `ops/build_rapm_league.py` (stages 1–2) → `ops/publish_rapm_league.py` (stage 3) | publish-blocking, a failed season writes NOTHING: usable-possession ≥ **0.65** (obs 2011+ min 0.7414); intercept era band **[95, 112]** (obs 99.24–107.97) + hca **[1.0, 4.0]** — scale-bug catchers Spearman can't see; Torvik external: ≥ 250 joined teams AND Spearman(team_net, adjem) ≥ **0.93** (obs min 0.9434); **SE gate (2026-09-01)**: σ̂² era band **[11000, 15000]** (flat obs 12,562–13,332; the shipped 16-season range is now 12,561.6–13,361.0, since 2013+ publish pooled), and for the pooled estimator its own **[11000, 15000]** re-derived from the 14-season 2026-09-02 pooled sweep (obs 12,646.5 in 2014 – 13,361.0 in 2026) by the same ±12.5%-and-round-outward rule that reproduces the flat band exactly, Spearman(poss, rapm_net_se) ≤ **−0.80** (shipped obs −0.930 to −0.861), top-decile median SE < bottom-decile, split-half (odd/even games) coverage ≥ **0.95** under the posterior SE (obs ≥ 0.9995) and in **[0.92, 0.98]** under the sampling SE for O/D/net (shipped obs 0.9509–0.9749, nominal 0.954) | 2026-09-01 (SE columns; coefficients unchanged); 2026-12-14 (the 2027 season, first published); 2026-12-26 (all seasons on the rebuilt game files; 2013–2026 published with the pooled estimator for the first time) | annual cron + dispatch (`.github/workflows/ncaa_mbb_models.yml`) via `python/ncaa_mbb_model_01_rapm_league.py` |
+| League-wide RAPM (Path B — `estimand` = every D-I player on one scale) | per-season parquet, **55 assets**; additive columns `orapm_se` / `drapm_se` / `rapm_net_se` (ridge-posterior SEs, 2026-09-01; in every asset, 2011–2027, since the 2026-12-26 republish); **estimator** = the **box score prior on the decayed-weight 3-season pool** (`pooled_spm`, `decay = 0.5`, seasons *t−2…t*, columns keyed by the cross-season `person_id`, sliced back to season-*t* players and season-*t* exposure; `ops/rapm_box_prior.py`) for 2013+; 2011–2012 keep the flat single-season ridge (no full window) | `ncaa_mbb_rapm` | this repo's published `possessions` + `team_rosters` + `name_changes` + `player_box` trees, 2011–2027 (2010 excluded by gate 1, not by a season list) | `ops/build_rapm_league.py` (stages 1–2) → `ops/publish_rapm_league.py` (stage 3) | publish-blocking, a failed season writes NOTHING: usable-possession ≥ **0.65** (obs 2011+ min 0.7414); intercept era band **[95, 112]** (obs 99.24–107.97) + hca **[1.0, 4.0]** — scale-bug catchers Spearman can't see; Torvik external: ≥ 250 joined teams AND Spearman(team_net, adjem) ≥ **0.93** (obs min 0.9434); **SE gate (2026-09-01)**: σ̂² era band **[11000, 15000]** (flat obs 12,562–13,332; the shipped 16-season range is now 12,561.6–13,361.0, since 2013+ publish pooled), and for the pooled estimator its own **[11000, 15000]** re-derived from the 14-season 2026-09-02 pooled sweep (obs 12,646.5 in 2014 – 13,361.0 in 2026) by the same ±12.5%-and-round-outward rule that reproduces the flat band exactly, Spearman(poss, rapm_net_se) ≤ **−0.80** (shipped obs −0.930 to −0.861), top-decile median SE < bottom-decile, split-half (odd/even games) coverage ≥ **0.95** under the posterior SE (obs ≥ 0.9995) and in **[0.92, 0.98]** under the sampling SE for O/D/net (shipped obs 0.9509–0.9749, nominal 0.954) | 2026-09-01 (SE columns; coefficients unchanged); 2026-12-14 (the 2027 season, first published); 2026-12-26 (all seasons on the rebuilt game files; 2013–2026 published with the pooled estimator for the first time) | annual cron + dispatch (`.github/workflows/ncaa_mbb_models.yml`) via `python/ncaa_mbb_model_01_rapm_league.py` |
 | Within-team RAPM (Path A — apportions one team's performance across its players) | per-season parquet, **55 assets** | `ncaa_mbb_rapm_within_team` | raw NCAA HTML bundles via the sdv-py hoop-explorer engine (`mbb_rapm.build_player_context` + ridge), ES lineup buckets rebuilt from the parse chain | `ops/build_rapm.py` → `ops/publish_rapm.py` | shape proven by the committed e2e (`tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py` in sdv-py); **different estimand** from league-wide — `estimand` column stamped into every row; no Torvik gate (not comparable) | 2026-08-24 | manual by design via `python/ncaa_mbb_model_02_rapm_within_team.py` — needs the raw NCAA HTML bundle checkout, not runner-friendly |
 
 Notes:
@@ -69,12 +69,16 @@ is that the two blockers recorded then are settled:
 Torvik team-aggregate Spearman **improves** on every pooled season (e.g. 2024
 0.9725 → 0.9796, 2021 0.9434 → 0.9646); no gate floor was touched.
 
-## Candidate, NOT published: the box prior on the 3-season pool (2026-12-26)
+## Adopted: the box prior on the 3-season pool (measured 2026-12-26)
 
-`ops/build_rapm_league.py --estimator pooled_spm` builds it for either league; the publisher
-refuses every season recorded as `pooled_spm`, and it writes no evaluation card. It is the pool
-above, shrunk toward a box-score prior (`ops/rapm_box_prior.py`) with the prior's own error
-added to every standard error. That error was the missing piece in the 2026-09-02 result below.
+The published estimator from 2013 on is `pooled_spm`: the pool above, shrunk toward a box-score prior
+(`ops/rapm_box_prior.py`) instead of toward zero, with the prior's own error added to every
+standard error. That error was the missing piece in the 2026-09-02 result below.
+`ops/build_rapm_league.py --estimator no_prior` still builds the method published before, for
+comparison (the pool without the prior); it writes to its own folder and no evaluation card.
+`publish_rapm_league.py` refuses a season built with any other method than the one
+`published_estimator()` names for it. A season kept on the previous method has to be listed in
+`PREVIOUS_METHOD_SEASONS`; a gate failure never switches the method by itself.
 
 This repo's own sweep (2011 to 2026, 2026-12-27) passes every gate in all 16 seasons. 2011 and
 2012 have no full window and fall back to `flat`. In the other 14, sampling coverage of the net
@@ -93,10 +97,10 @@ Scored once, on 2013, the one season never scored before, under a rule written b
 (sportsdataverse-py `tools/models/cbb_rapm_prior_se/compare.py`): held-out game margins miss by
 0.059 points less for men (95% 0.031 to 0.086) and 0.123 less for women (0.078 to 0.168) than
 the same pool without the prior. Gate 5(b) stays as it is; women's pool fails it in 2020, 2021
-and 2024 without the prior and passes every season with it. Publishing it is a republish and
-the owner's decision.
+and 2024 without the prior and passes every season from 2013 to 2026 with it (sweep of
+2026-12-27). A season in progress sits close to the ceiling, so it can be held for a week.
 
-## Evaluated, NOT adopted: the SPM prior (2026-09-02)
+## Evaluated 2026-09-02, not adopted then: the SPM prior without its own error
 
 The SPM prior wins every point-estimate criterion (0.061 pts/game of out-of-sample margin
 error, next-season Spearman 0.3115 → 0.3466) and **fails gate 5(d)**, the sampling-SE
