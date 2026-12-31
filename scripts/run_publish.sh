@@ -46,5 +46,5 @@ LOGFILE="logs/run_publish_${TIMESTAMP}.log"
 uv run python -m ncaa_mbb_data_build build \
   --dataset "${DATASET:-all}" \
   --season "${SEASON:?set SEASON}" \
-  --publish \
+  --publish-current \
   2>&1 | tee "$LOGFILE"
