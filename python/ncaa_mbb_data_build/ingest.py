@@ -115,6 +115,27 @@ def read_parsed(contest_id: str, *, raw_root: str | Path | None = None) -> dict 
     return payload
 
 
+#: Games stats.ncaa.org lists under two contest ids: the id left out, and the one kept.
+#: 6638547 is an unfinished copy with a wrong final score; the other two lack players in
+#: their lineups. No other repeat in the men's schedules of 2010 to 2027 (2026-12-31).
+#: The same teams can really meet twice in a day or two (2021), so add a pair only after
+#: comparing the player lines.
+REPEATED_CONTESTS = {
+    "6638547": "6670672",  # Iowa, Virginia Tech, 2026-11-10
+    "6661061": "6678090",  # South Alabama, Fresno St., 2026-11-27
+    "6634732": "6678092",  # South Dakota St., South Alabama, 2026-11-28
+}
+
+
+def _without_repeats(master: pl.DataFrame) -> pl.DataFrame:
+    """``master`` without the left-out ids whose kept copy it lists."""
+    contest = pl.col("contest_id").cast(pl.Utf8)
+    kept = master.filter(contest.is_in(list(REPEATED_CONTESTS.values())))
+    listed = set(kept.get_column("contest_id").cast(pl.Utf8).to_list())
+    drop = [out for out, keep in REPEATED_CONTESTS.items() if keep in listed]
+    return master.filter(~contest.is_in(drop))
+
+
 def schedule_master(*, raw_root: str | Path | None = None) -> pl.DataFrame | None:
     """The raw repo's whole-history contest index, or ``None`` if absent.
 
@@ -126,6 +147,8 @@ def schedule_master(*, raw_root: str | Path | None = None) -> pl.DataFrame | Non
     The prefixed ``mbb/mbb_schedule_master.parquet`` (D33/D36 master naming)
     is canonical; the legacy unprefixed ``mbb/schedule_master.parquet`` is
     read as a fallback until the raw repo (the writer) renames its copy.
+
+    A game listed twice is here once: see :data:`REPEATED_CONTESTS`.
     """
     root = _resolve_root(raw_root)
     names = ("mbb_schedule_master.parquet", "schedule_master.parquet")
@@ -133,14 +156,14 @@ def schedule_master(*, raw_root: str | Path | None = None) -> pl.DataFrame | Non
         for name in names:
             f = root / "mbb" / name
             if f.exists():
-                return pl.read_parquet(f)
+                return _without_repeats(pl.read_parquet(f))
         return None
     # Same fix as the wbb sibling: use the resolved root, not the
     # hardcoded default, so an explicit raw_root= URL is honored.
     for name in names:
         body = _http_get_bytes(f"{root}/{name}")
         if body is not None:
-            return pl.read_parquet(io.BytesIO(body))
+            return _without_repeats(pl.read_parquet(io.BytesIO(body)))
     return None
 
 

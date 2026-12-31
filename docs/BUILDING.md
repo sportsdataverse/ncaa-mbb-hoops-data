@@ -16,6 +16,8 @@ an address, which must end in `/mbb`: `https://raw.githubusercontent.com/sportsd
 Files then download one game at a time into `NCAA_MBB_CACHE`, which suits a test but not a whole season.
 `team_rosters` needs the checkout on disk: from an address it builds nothing and the run still succeeds. `contest_id` stays text everywhere: never cast it to a number.
 
+stats.ncaa.org sometimes lists one game under two contest ids. `REPEATED_CONTESTS` in `ingest.py` names the id left out of every table and of the schedule master.
+
 ## Credentials
 
 - Building needs none.
