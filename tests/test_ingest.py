@@ -45,22 +45,30 @@ def test_read_parsed_reads_a_compressed_game_and_prefers_it(tmp_path):
     """The raw repo replaces the plain file with ``.json.gz``; where both exist the plain one is older."""
     json_dir = tmp_path / "mbb" / "json"
     json_dir.mkdir(parents=True)
-    (json_dir / "12345.json.gz").write_bytes(gzip.compress(json.dumps(PARSED).encode("utf-8")))
+    (json_dir / "12345.json.gz").write_bytes(
+        gzip.compress(json.dumps(PARSED).encode("utf-8"))
+    )
 
     assert read_parsed("12345", raw_root=tmp_path) == PARSED
-    (json_dir / "12345.json").write_text(json.dumps({**PARSED, "pbp": []}), encoding="utf-8")
+    (json_dir / "12345.json").write_text(
+        json.dumps({**PARSED, "pbp": []}), encoding="utf-8"
+    )
     assert read_parsed("12345", raw_root=tmp_path) == PARSED
 
 
 def test_read_parsed_cut_short_gzip_returns_none(tmp_path):
     json_dir = tmp_path / "mbb" / "json"
     json_dir.mkdir(parents=True)
-    (json_dir / "12345.json.gz").write_bytes(gzip.compress(json.dumps(PARSED).encode("utf-8"))[:-12])
+    (json_dir / "12345.json.gz").write_bytes(
+        gzip.compress(json.dumps(PARSED).encode("utf-8"))[:-12]
+    )
 
     assert read_parsed("12345", raw_root=tmp_path) is None
 
 
-def test_read_parsed_http_reads_a_compressed_game_once_then_the_cache(monkeypatch, tmp_path):
+def test_read_parsed_http_reads_a_compressed_game_once_then_the_cache(
+    monkeypatch, tmp_path
+):
     monkeypatch.setenv("NCAA_MBB_CACHE", str(tmp_path / "cache"))
     calls = []
 
@@ -107,3 +115,21 @@ def test_season_contest_ids_legacy_unprefixed_name_fallback(tmp_path):
 
 def test_season_contest_ids_missing_parquet_returns_empty(tmp_path):
     assert season_contest_ids(2026, raw_root=tmp_path) == []
+
+
+def test_a_game_listed_twice_is_built_once(tmp_path):
+    """Iowa and Virginia Tech, 2026-11-10: 6638547 repeats 6670672."""
+    (tmp_path / "mbb").mkdir(parents=True)
+    path = tmp_path / "mbb" / "mbb_schedule_master.parquet"
+    rows = {
+        "contest_id": ["6638547", "6670672", "6670673"],
+        "season": ["2027"] * 3,
+        "captured": [True] * 3,
+    }
+    master = pl.DataFrame(rows)
+    master.write_parquet(path)
+    assert season_contest_ids(2027, raw_root=tmp_path) == ["6670672", "6670673"]
+
+    # without the kept copy the other one is all there is
+    master.filter(pl.col("contest_id") != "6670672").write_parquet(path)
+    assert season_contest_ids(2027, raw_root=tmp_path) == ["6638547", "6670673"]
